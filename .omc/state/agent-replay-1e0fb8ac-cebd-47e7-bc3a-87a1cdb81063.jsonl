@@ -1,0 +1,16 @@
+{"t":0,"agent":"aecafca","agent_type":"planner","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"a786dc2","agent_type":"analyst","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"a786dc2","agent_type":"analyst","event":"agent_stop","success":true,"duration_ms":85578}
+{"t":0,"agent":"a9f54d5","agent_type":"planner","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"a3daec0","agent_type":"analyst","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"a3daec0","agent_type":"analyst","event":"agent_stop","success":true,"duration_ms":80929}
+{"t":0,"agent":"a9f54d5","agent_type":"planner","event":"agent_stop","success":true,"duration_ms":335814}
+{"t":0,"agent":"a78fe90","agent_type":"architect","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"a78fe90","agent_type":"architect","event":"agent_stop","success":true,"duration_ms":94615}
+{"t":0,"agent":"a72f4ee","agent_type":"critic","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"a72f4ee","agent_type":"critic","event":"agent_stop","success":true,"duration_ms":121191}
+{"t":0,"agent":"a52910a","agent_type":"architect","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"a52910a","agent_type":"architect","event":"agent_stop","success":true,"duration_ms":44022}
+{"t":0,"agent":"adf387d","agent_type":"critic","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"adf387d","agent_type":"critic","event":"agent_stop","success":true,"duration_ms":123126}
+{"t":0,"agent":"ac0e770","agent_type":"planner","event":"agent_stop","success":true,"duration_ms":1534372}

@@ -1,0 +1,80 @@
+{
+  "agents": [
+    {
+      "agent_id": "aecafcada1a44c7db",
+      "agent_type": "oh-my-claudecode:planner",
+      "started_at": "2026-06-25T13:47:33.307Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-06-25T14:13:07.679Z",
+      "duration_ms": 1534372
+    },
+    {
+      "agent_id": "a786dc2871adefa63",
+      "agent_type": "oh-my-claudecode:analyst",
+      "started_at": "2026-06-25T13:48:09.309Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-06-25T13:49:34.887Z",
+      "duration_ms": 85578
+    },
+    {
+      "agent_id": "a9f54d53b1a21223b",
+      "agent_type": "oh-my-claudecode:planner",
+      "started_at": "2026-06-25T13:50:07.537Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-06-25T13:55:43.351Z",
+      "duration_ms": 335814
+    },
+    {
+      "agent_id": "a3daec004fe986c3f",
+      "agent_type": "oh-my-claudecode:analyst",
+      "started_at": "2026-06-25T13:50:49.834Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-06-25T13:52:10.763Z",
+      "duration_ms": 80929
+    },
+    {
+      "agent_id": "a78fe901d24cd41f8",
+      "agent_type": "oh-my-claudecode:architect",
+      "started_at": "2026-06-25T13:56:00.941Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-06-25T13:57:35.556Z",
+      "duration_ms": 94615
+    },
+    {
+      "agent_id": "a72f4ee5a5ea24e38",
+      "agent_type": "oh-my-claudecode:critic",
+      "started_at": "2026-06-25T13:57:50.601Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-06-25T13:59:51.792Z",
+      "duration_ms": 121191
+    },
+    {
+      "agent_id": "a52910a3fc7956637",
+      "agent_type": "oh-my-claudecode:architect",
+      "started_at": "2026-06-25T14:08:09.526Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-06-25T14:08:53.548Z",
+      "duration_ms": 44022
+    },
+    {
+      "agent_id": "adf387dfb8557f5c3",
+      "agent_type": "oh-my-claudecode:critic",
+      "started_at": "2026-06-25T14:09:39.258Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-06-25T14:11:42.384Z",
+      "duration_ms": 123126
+    }
+  ],
+  "total_spawned": 8,
+  "total_completed": 8,
+  "total_failed": 0,
+  "last_updated": "2026-06-25T14:13:07.783Z"
+}
