@@ -1,11 +1,61 @@
 import 'package:flutter/material.dart';
+import 'services/database_helper.dart';
+import 'services/auth_service.dart';
+import 'screens/login_screen.dart';
+import 'screens/todo_page.dart';
 
-void main() {
-  runApp(const MyApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final databaseHelper = DatabaseHelper();
+  final authService = AuthService(databaseHelper: databaseHelper);
+  try {
+    await databaseHelper.initDatabase();
+    await authService.init();
+  } catch (e) {
+    runApp(_ErrorApp(error: e.toString()));
+    return;
+  }
+  runApp(MyApp(authService: authService, databaseHelper: databaseHelper));
+}
+
+class _ErrorApp extends StatelessWidget {
+  const _ErrorApp({required this.error});
+  final String error;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.error_outline, size: 64, color: Colors.red),
+                const SizedBox(height: 16),
+                const Text(
+                  'Failed to start the app',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                const Text('Please restart the app.'),
+                const SizedBox(height: 16),
+                Text(error, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, required this.authService, required this.databaseHelper});
+
+  final AuthService authService;
+  final DatabaseHelperBase databaseHelper;
 
   @override
   Widget build(BuildContext context) {
@@ -13,247 +63,71 @@ class MyApp extends StatelessWidget {
       title: 'Todo List',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        useMaterial3: true,
+        inputDecorationTheme: InputDecorationTheme(
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          ),
+        ),
       ),
-      home: const TodoPage(title: 'Todo List'),
+      home: _AuthGate(
+        authService: authService,
+        databaseHelper: databaseHelper,
+      ),
     );
   }
 }
 
-enum TaskFilter { all, completed, incomplete }
+class _AuthGate extends StatefulWidget {
+  const _AuthGate({required this.authService, required this.databaseHelper});
 
-enum TaskSort { newest, oldest, az, za }
-
-class Task {
-  Task(this.title, {this.isDone = false}) : createdAt = DateTime.now();
-
-  String title;
-  bool isDone;
-  final DateTime createdAt;
-}
-
-class TodoPage extends StatefulWidget {
-  const TodoPage({super.key, required this.title});
-
-  final String title;
+  final AuthService authService;
+  final DatabaseHelperBase databaseHelper;
 
   @override
-  State<TodoPage> createState() => _TodoPageState();
+  State<_AuthGate> createState() => _AuthGateState();
 }
 
-class _TodoPageState extends State<TodoPage> {
-  final List<Task> _tasks = <Task>[];
-  final TextEditingController _controller = TextEditingController();
-  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-  TaskFilter _filter = TaskFilter.all;
-  TaskSort _sort = TaskSort.newest;
+class _AuthGateState extends State<_AuthGate> {
+  bool _checking = true;
 
   @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
+  void initState() {
+    super.initState();
+    _checkAuth();
   }
 
-  void _addTask() {
-    if (!_formKey.currentState!.validate()) {
-      return;
+  Future<void> _checkAuth() async {
+    final loggedIn = await widget.authService.isLoggedIn();
+    if (!mounted) return;
+    setState(() => _checking = false);
+    if (loggedIn) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => TodoPage(
+            title: 'Todo List',
+            databaseHelper: widget.databaseHelper,
+            authService: widget.authService,
+          ),
+        ),
+      );
     }
-    setState(() {
-      _tasks.add(Task(_controller.text.trim()));
-    });
-    _controller.clear();
-  }
-
-  // Accept the Task object directly — safe even when a filter is active,
-  // because the filtered list holds references to the same objects in _tasks.
-  void _toggleTask(Task task) {
-    setState(() {
-      task.isDone = !task.isDone;
-    });
-  }
-
-  void _deleteTask(Task task) {
-    setState(() {
-      _tasks.remove(task);
-    });
-  }
-
-  int get _completedCount => _tasks.where((Task t) => t.isDone).length;
-
-  List<Task> get _filteredTasks {
-    final List<Task> result = switch (_filter) {
-      TaskFilter.all => List<Task>.of(_tasks),
-      TaskFilter.completed => _tasks.where((Task t) => t.isDone).toList(),
-      TaskFilter.incomplete => _tasks.where((Task t) => !t.isDone).toList(),
-    };
-    switch (_sort) {
-      case TaskSort.newest:
-        result.sort((Task a, Task b) => b.createdAt.compareTo(a.createdAt));
-      case TaskSort.oldest:
-        result.sort((Task a, Task b) => a.createdAt.compareTo(b.createdAt));
-      case TaskSort.az:
-        result.sort((Task a, Task b) => a.title.compareTo(b.title));
-      case TaskSort.za:
-        result.sort((Task a, Task b) => b.title.compareTo(a.title));
-    }
-    return result;
   }
 
   @override
   Widget build(BuildContext context) {
-    final List<Task> displayed = _filteredTasks;
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: Text(widget.title),
-      ),
-      body: Column(
-        children: <Widget>[
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Form(
-              key: _formKey,
-              child: Row(
-                children: <Widget>[
-                  Expanded(
-                    child: TextFormField(
-                      controller: _controller,
-                      decoration: const InputDecoration(
-                        labelText: 'New task',
-                        border: OutlineInputBorder(),
-                      ),
-                      validator: (String? value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Please enter a task';
-                        }
-                        return null;
-                      },
-                      onFieldSubmitted: (_) => _addTask(),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  ElevatedButton(
-                    onPressed: _addTask,
-                    child: const Text('Add Task'),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  child: SegmentedButton<TaskFilter>(
-                    segments: const <ButtonSegment<TaskFilter>>[
-                      ButtonSegment<TaskFilter>(
-                        value: TaskFilter.all,
-                        label: Text('All'),
-                      ),
-                      ButtonSegment<TaskFilter>(
-                        value: TaskFilter.completed,
-                        label: Text('Done'),
-                      ),
-                      ButtonSegment<TaskFilter>(
-                        value: TaskFilter.incomplete,
-                        label: Text('Pending'),
-                      ),
-                    ],
-                    selected: <TaskFilter>{_filter},
-                    onSelectionChanged: (Set<TaskFilter> s) {
-                      setState(() => _filter = s.first);
-                    },
-                  ),
-                ),
-                const SizedBox(width: 8),
-                DropdownButton<TaskSort>(
-                  value: _sort,
-                  items: const <DropdownMenuItem<TaskSort>>[
-                    DropdownMenuItem<TaskSort>(
-                      value: TaskSort.newest,
-                      child: Text('Newest'),
-                    ),
-                    DropdownMenuItem<TaskSort>(
-                      value: TaskSort.oldest,
-                      child: Text('Oldest'),
-                    ),
-                    DropdownMenuItem<TaskSort>(
-                      value: TaskSort.az,
-                      child: Text('A → Z'),
-                    ),
-                    DropdownMenuItem<TaskSort>(
-                      value: TaskSort.za,
-                      child: Text('Z → A'),
-                    ),
-                  ],
-                  onChanged: (TaskSort? v) {
-                    if (v != null) setState(() => _sort = v);
-                  },
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            child: Row(
-              children: <Widget>[
-                Text('Total: ${_tasks.length}'),
-                const SizedBox(width: 16),
-                Text('Completed: $_completedCount'),
-              ],
-            ),
-          ),
-          Expanded(
-            child: _tasks.isEmpty
-                ? const Center(child: Text('No tasks yet. Add one above.'))
-                : displayed.isEmpty
-                    ? const Center(
-                        child: Text('No tasks match this filter.'),
-                      )
-                    : ListView.builder(
-                        itemCount: displayed.length,
-                        itemBuilder: (BuildContext context, int index) {
-                          final Task task = displayed[index];
-                          return ListTile(
-                            title: Text(
-                              task.title,
-                              style: TextStyle(
-                                decoration: task.isDone
-                                    ? TextDecoration.lineThrough
-                                    : TextDecoration.none,
-                                color: task.isDone ? Colors.grey : null,
-                              ),
-                            ),
-                            leading: const Icon(Icons.note),
-                            trailing: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                IconButton(
-                                  icon: Icon(
-                                    task.isDone
-                                        ? Icons.check_circle
-                                        : Icons.check_circle_outline,
-                                    color: Colors.green,
-                                  ),
-                                  tooltip: 'Complete',
-                                  onPressed: () => _toggleTask(task),
-                                ),
-                                IconButton(
-                                  icon: const Icon(
-                                    Icons.delete,
-                                    color: Colors.red,
-                                  ),
-                                  tooltip: 'Delete',
-                                  onPressed: () => _deleteTask(task),
-                                ),
-                              ],
-                            ),
-                          );
-                        },
-                      ),
-          ),
-        ],
-      ),
+    if (_checking) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+    return LoginScreen(
+      authService: widget.authService,
+      databaseHelper: widget.databaseHelper,
     );
   }
 }
